@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Random Quote App</title>
+
+  <!-- Embedded favicon (data URI) so it shows even when opened from file -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%232f855a' width='100' height='100' rx='16'/%3E%3Ctext x='50' y='57' font-size='46' text-anchor='middle' fill='white' font-family='Arial, Helvetica, sans-serif'%3EL%3C/text%3E%3C/svg%3E">
+
+  <style>
+    :root{
+      --bg:#f3f7f5;
+      --card:#ffffff;
+      --accent:#2f855a;
+      --muted:#6b7280;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 6px 18px rgba(16,24,40,0.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#e6f3ec 0%, #f3f7f5 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:28px;
+      color:#0f172a;
+    }
+
+    .app {
+      width:100%;
+      max-width:900px;
+      background:var(--card);
+      border-radius:14px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns: 1fr 340px;
+      min-height:420px;
+    }
+
+    .main {
+      padding:34px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:18px;
+    }
+
+    .meta {
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .logo {
+      width:52px;
+      height:52px;
+      border-radius:10px;
+      background:var(--accent);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-weight:700;
+      font-size:20px;
+      box-shadow:0 6px 16px rgba(47,133,90,0.18);
+    }
+
+    h1 { margin:0; font-size:18px; letter-spacing:0.2px; }
+    p.subtitle { margin:0; color:var(--muted); font-size:13px; }
+
+    .quote-card {
+      background: linear-gradient(180deg, rgba(47,133,90,0.03), rgba(47,133,90,0.01));
+      border-radius:12px;
+      padding:26px;
+      min-height:180px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      font-size:20px;
+      line-height:1.5;
+      color:#07102a;
+      position:relative;
+      transition:transform .2s ease;
+    }
+
+    .quote-card .author {
+      margin-top:12px;
+      font-size:14px;
+      color:var(--muted);
+    }
+
+    .controls {
+      display:flex;
+      gap:12px;
+      margin-top:8px;
+      flex-wrap:wrap;
+    }
+
+    button {
+      border:0;
+      padding:10px 14px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+      box-shadow:none;
+    }
+    .btn-primary{
+      background:var(--accent);
+      color:#fff;
+    }
+    .btn-ghost{
+      background:transparent;
+      color:var(--accent);
+      border:1px solid rgba(47,133,90,0.14);
+    }
+
+    .sidebar {
+      background: linear-gradient(180deg, rgba(16,24,40,0.02), rgba(16,24,40,0.01));
+      padding:18px;
+      border-left:1px solid rgba(16,24,40,0.03);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .sidebar h3 { margin:0; font-size:16px; }
+    label { font-size:13px; color:var(--muted); }
+
+    .list {
+      background:var(--glass);
+      border-radius:10px;
+      padding:10px;
+      max-height:240px;
+      overflow:auto;
+    }
+
+    .quote-item {
+      display:flex;
+      gap:8px;
+      align-items:flex-start;
+      padding:8px;
+      border-radius:8px;
+      margin-bottom:6px;
+      background:transparent;
+    }
+    .quote-item p { margin:0; font-size:13px; color:#07102a; flex:1; }
+    .quote-item button { padding:6px 8px; font-size:12px; }
+
+    .small { font-size:12px; color:var(--muted); }
+
+    .topbar {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:8px;
+    }
+
+    .input-row { display:flex; gap:8px; margin-top:8px; }
+    input[type="text"]{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(15,23,42,0.06)}
+    textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(15,23,42,0.06);resize:vertical}
+
+    footer.app-foot { font-size:12px; color:var(--muted); text-align:center; padding:10px; grid-column:1/-1; }
+
+    @media (max-width:900px){
+      .app{grid-template-columns:1fr; padding:0}
+      .sidebar{order:2}
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Random Quote App">
+    <div class="main">
+      <div>
+        <div class="meta">
+          <div class="logo" title="Random Quote">L</div>
+          <div>
+            <h1>Random Quote — Offline</h1>
+            <p class="subtitle">Press <strong>N</strong> for a new quote · Works without internet</p>
+          </div>
+        </div>
+
+        <div id="quoteCard" class="quote-card" aria-live="polite">
+          <div>
+            <div id="quoteText">“If you tell the truth you don't have to remember anything.”</div>
+            <div class="author small" id="quoteAuthor">— Mark Twain</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="controls">
+          <button id="newBtn" class="btn-primary">New Quote (N)</button>
+          <button id="copyBtn" class="btn-ghost">Copy</button>
+          <button id="saveBtn" class="btn-ghost">Save Quote</button>
+          <button id="speakBtn" class="btn-ghost">🔊 Speak</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="topbar">
+        <h3>Quotes Library</h3>
+        <div class="small">Saved locally</div>
+      </div>
+
+      <div class="list" id="quotesList" aria-label="Saved quotes">
+        <!-- dynamic -->
+      </div>
+
+      <div>
+        <label for="newQuoteInput">Add a custom quote</label>
+        <div class="input-row">
+          <input id="newQuoteInput" placeholder="Quote text" />
+        </div>
+        <div style="margin-top:8px;">
+          <input id="newAuthorInput" placeholder="Author (optional)" />
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button id="addQuoteBtn" class="btn-primary">Add</button>
+          <button id="resetBtn" class="btn-ghost">Reset Library</button>
+        </div>
+      </div>
+    </aside>
+
+    <footer class="app-foot">Made for offline use • Quotes are stored in your browser (localStorage)</footer>
+  </div>
+
+  <script>
+    (function(){
+      // Default quotes
+      const defaultQuotes = [
+        {text:"If you tell the truth you don't have to remember anything.", author:"Mark Twain"},
+        {text:"Be yourself; everyone else is already taken.", author:"Oscar Wilde"},
+        {text:"Two things are infinite: the universe and human stupidity; and I'm not sure about the universe.", author:"Albert Einstein"},
+        {text:"So many books, so little time.", author:"Frank Zappa"},
+        {text:"A room without books is like a body without a soul.", author:"Marcus Tullius Cicero"},
+        {text:"In three words I can sum up everything I've learned about life: it goes on.", author:"Robert Frost"},
+        {text:"The only way to do great work is to love what you do.", author:"Steve Jobs"},
+        {text:"Life is what happens when you're busy making other plans.", author:"John Lennon"}
+      ];
+
+      // DOM
+      const quoteTextEl = document.getElementById('quoteText');
+      const quoteAuthorEl = document.getElementById('quoteAuthor');
+      const newBtn = document.getElementById('newBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const saveBtn = document.getElementById('saveBtn');
+      const speakBtn = document.getElementById('speakBtn');
+      const quotesList = document.getElementById('quotesList');
+      const addQuoteBtn = document.getElementById('addQuoteBtn');
+      const newQuoteInput = document.getElementById('newQuoteInput');
+      const newAuthorInput = document.getElementById('newAuthorInput');
+      const resetBtn = document.getElementById('resetBtn');
+      const quoteCard = document.getElementById('quoteCard');
+
+      let library = [];
+      const STORAGE_KEY = 'rqa_quotes_v1';
+      const LAST_KEY = 'rqa_last_quote';
+
+      // load library from localStorage or defaults
+      function loadLibrary(){
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(raw){
+          try{
+            library = JSON.parse(raw);
+            if(!Array.isArray(library) || library.length===0) throw new Error('bad');
+          }catch(e){
+            library = defaultQuotes.slice();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+          }
+        } else {
+          library = defaultQuotes.slice();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+        }
+      }
+
+      function saveLibrary(){
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+        renderLibrary();
+      }
+
+      function renderLibrary(){
+        quotesList.innerHTML = '';
+        library.forEach((q, idx) => {
+          const item = document.createElement('div');
+          item.className = 'quote-item';
+          const p = document.createElement('p');
+          p.textContent = q.text + (q.author ? ' — ' + q.author : '');
+          const useBtn = document.createElement('button');
+          useBtn.textContent = 'Use';
+          useBtn.className = 'btn-ghost';
+          useBtn.onclick = () => { showQuote(q); flashCard(); };
+          const delBtn = document.createElement('button');
+          delBtn.textContent = 'Delete';
+          delBtn.className = 'btn-ghost';
+          delBtn.onclick = () => {
+            if(confirm('Delete this quote?')) {
+              library.splice(idx,1);
+              saveLibrary();
+            }
+          };
+          item.appendChild(p);
+          const btnWrap = document.createElement('div');
+          btnWrap.style.display='flex';
+          btnWrap.style.flexDirection='column';
+          btnWrap.style.gap='6px';
+          btnWrap.appendChild(useBtn);
+          btnWrap.appendChild(delBtn);
+          item.appendChild(btnWrap);
+          quotesList.appendChild(item);
+        });
+      }
+
+      function randomIndex() {
+        return Math.floor(Math.random()*library.length);
+      }
+
+      function showRandom(){
+        if(library.length === 0) return;
+        const q = library[randomIndex()];
+        showQuote(q);
+        localStorage.setItem(LAST_KEY, JSON.stringify(q));
+        flashCard();
+      }
+
+      function showQuote(q){
+        quoteTextEl.textContent = '“' + q.text + '”';
+        quoteAuthorEl.textContent = q.author ? '— ' + q.author : '';
+      }
+
+      function flashCard(){
+        quoteCard.animate([
+          { transform: 'translateY(0px) scale(1)', opacity:1 },
+          { transform: 'translateY(-6px) scale(1.01)', opacity:.98 },
+          { transform: 'translateY(0px) scale(1)', opacity:1 }
+        ], { duration:250, easing:'ease-out' });
+      }
+
+      // actions
+      newBtn.addEventListener('click', showRandom);
+      document.addEventListener('keydown', e => {
+        if(e.key.toLowerCase() === 'n') { showRandom(); }
+      });
+
+      copyBtn.addEventListener('click', async ()=>{
+        const text = quoteTextEl.textContent + ' ' + quoteAuthorEl.textContent;
+        try{
+          await navigator.clipboard.writeText(text);
+          alert('Copied to clipboard!');
+        }catch(e){
+          // fallback
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          alert('Copied to clipboard!');
+        }
+      });
+
+      saveBtn.addEventListener('click', ()=>{
+        const q = { text: quoteTextEl.textContent.replace(/^[“”]/g,''), author: quoteAuthorEl.textContent.replace(/^—\s*/,'') };
+        // avoid duplicates
+        if(!q.text || q.text.trim()==='') return alert('No quote to save.');
+        library.unshift(q);
+        saveLibrary();
+        alert('Quote saved to library.');
+      });
+
+      speakBtn.addEventListener('click', ()=>{
+        const txt = quoteTextEl.textContent + (quoteAuthorEl.textContent ? ' ' + quoteAuthorEl.textContent : '');
+        if('speechSynthesis' in window){
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(txt);
+          window.speechSynthesis.speak(u);
+        } else {
+          alert('Speech not supported in this browser.');
+        }
+      });
+
+      addQuoteBtn.addEventListener('click', ()=>{
+        const t = (newQuoteInput.value || '').trim();
+        const a = (newAuthorInput.value || '').trim();
+        if(!t) return alert('Please enter a quote.');
+        library.unshift({text:t, author:a});
+        newQuoteInput.value = '';
+        newAuthorInput.value = '';
+        saveLibrary();
+      });
+
+      resetBtn.addEventListener('click', ()=>{
+        if(!confirm('Reset library to defaults? This will remove all saved custom quotes.')) return;
+        library = defaultQuotes.slice();
+        saveLibrary();
+      });
+
+      // Initialize
+      loadLibrary();
+      renderLibrary();
+
+      // Load last shown quote if exists
+      const lastRaw = localStorage.getItem(LAST_KEY);
+      if(lastRaw){
+        try{
+          const last = JSON.parse(lastRaw);
+          showQuote(last);
+        }catch(e){
+          showRandom();
+        }
+      } else {
+        showRandom();
+      }
+
+      // small UX: make it feel like app when double-click opened
+      window.addEventListener('click', ()=>{ try { window.focus(); } catch(e){} });
+
+      // expose for debugging (optional)
+      window.rqa = {
+        library,
+        saveLibrary,
+        showRandom
+      };
+    })();
+  </script>
+</body>
+</html>
